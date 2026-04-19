@@ -1,0 +1,79 @@
+<div class="page">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-icon">&#128025;</div>
+    <h1>Sistema de Mensajería</h1>
+    <p>Arquitectura de Microservicios con RabbitMQ</p>
+  </header>
+
+  <!-- DIAGRAMA -->
+  <div class="diagram">
+    <div class="diagram-box frontend">Frontend<br><small>Angular</small></div>
+    <div class="arrow">&#8594; POST /enviar &#8594;</div>
+    <div class="diagram-box producer">Producer<br><small>Node.js :3000</small></div>
+    <div class="arrow">&#8594; cola_ejemplo &#8594;</div>
+    <div class="diagram-box broker">RabbitMQ<br><small>Broker</small></div>
+    <div class="arrow">&#8594;</div>
+    <div class="diagram-box consumer">Consumer<br><small>Node.js</small></div>
+  </div>
+
+  <!-- FORMULARIO -->
+  <section class="card">
+    <h2 class="card-title">Enviar Mensaje al Broker</h2>
+
+    <form (ngSubmit)="enviarMensaje()" class="form">
+      <div class="form-group">
+        <label for="msg">Mensaje</label>
+        <input
+          id="msg"
+          type="text"
+          [(ngModel)]="mensajeInput"
+          name="mensajeInput"
+          placeholder='Ej: Nuevo pedido #1234'
+          [disabled]="enviando"
+          autocomplete="off"
+        />
+      </div>
+
+      <button type="submit" class="btn-enviar" [disabled]="enviando || !mensajeInput.trim()">
+        <span *ngIf="!enviando">Enviar al Broker</span>
+        <span *ngIf="enviando">Enviando...</span>
+      </button>
+    </form>
+
+    <!-- Confirmación -->
+    <div *ngIf="confirmacion" class="alert alert-success">
+      &#10003; {{ confirmacion }}
+    </div>
+
+    <!-- Error -->
+    <div *ngIf="errorMsg" class="alert alert-error">
+      &#10007; {{ errorMsg }}
+    </div>
+  </section>
+
+  <!-- HISTORIAL -->
+  <section class="card" *ngIf="historial.length > 0">
+    <div class="card-title-row">
+      <h2 class="card-title">Mensajes Enviados ({{ historial.length }})</h2>
+      <button class="btn-limpiar" (click)="limpiarHistorial()">Limpiar</button>
+    </div>
+
+    <ul class="historial">
+      <li *ngFor="let item of historial; let i = index" class="historial-item">
+        <span class="badge">#{{ historial.length - i }}</span>
+        <span class="msg-texto">{{ item.mensaje }}</span>
+        <span class="msg-hora">{{ item.timestamp | date:'HH:mm:ss' }}</span>
+      </li>
+    </ul>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    Producer: <strong>localhost:3000</strong> &nbsp;|&nbsp;
+    RabbitMQ Management: <strong>localhost:15672</strong> &nbsp;|&nbsp;
+    Frontend: <strong>localhost:4200</strong>
+  </footer>
+
+</div>
